@@ -17,7 +17,9 @@
               alt="Luminax Router"
               class="w-10 h-10 object-contain"
             />
-            <h1 class="font-semibold text-gray-900 dark:text-gray-100 transition-colors duration-300">
+            <h1
+              class="font-semibold text-gray-900 dark:text-gray-100 transition-colors duration-300"
+            >
               {{ pageDescription }}
             </h1>
           </div>
@@ -31,23 +33,22 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, computed } from 'vue';
-import Navbar from '@/components/navigation/Navbar.vue';
-import Sidebar from '@/components/navigation/Sidebar.vue';
-import { useRoute } from 'vue-router';
+import { defineComponent, computed } from 'vue'
+import Navbar from '@/components/navigation/Navbar.vue'
+import Sidebar from '@/components/navigation/Sidebar.vue'
+import { useRoute } from 'vue-router'
 
 export default defineComponent({
-    name: 'App',
-    components: { Navbar, Sidebar },
-    setup() {
-        const route = useRoute();
+  name: 'App',
+  components: { Navbar, Sidebar },
+  setup() {
+    const route = useRoute()
 
-        const pageDescription = computed(() => {
-            return (route.meta.description as string) || '';
-        })
+    const pageDescription = computed(() => {
+      return (route.meta.description as string) || ''
+    })
 
-
-        return { pageDescription };
-    },
-});
+    return { pageDescription }
+  },
+})
 </script>

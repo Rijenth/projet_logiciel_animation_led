@@ -1,17 +1,12 @@
-import {
-  LayoutDashboard,
-  Wrench,
-  Eye,
-  PlayCircle,
-} from 'lucide-vue-next';
-import { LucideIcon } from 'lucide-vue-next';
+import { LayoutDashboard, Wrench, Eye, PlayCircle } from 'lucide-vue-next'
+import { LucideIcon } from 'lucide-vue-next'
 
 export interface PageConfig {
-  name: string;
-  label: string;
-  path: string;
-  icon: LucideIcon;
-  description: string;
+  name: string
+  label: string
+  path: string
+  icon: LucideIcon
+  description: string
 }
 
 export const pages: PageConfig[] = [
@@ -27,7 +22,8 @@ export const pages: PageConfig[] = [
     path: '/build',
     label: 'Construire',
     icon: Wrench,
-    description: 'Créez une animation image par image à diffuser via le routeur',
+    description:
+      'Créez une animation image par image à diffuser via le routeur',
   },
   {
     name: 'Preview',
@@ -43,4 +39,4 @@ export const pages: PageConfig[] = [
     icon: PlayCircle,
     description: 'Diffusez une animation en temps réel sur le réseau',
   },
-];
+]
