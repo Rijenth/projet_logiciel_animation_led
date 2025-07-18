@@ -1,4 +1,4 @@
-module animator_t
+module Animator
 
 go 1.23
 
