@@ -1,0 +1,36 @@
+# --- Node.js (frontend Vue) ---
+node_modules/
+dist/
+*.log
+.env
+.env.local
+.env.*.local
+.pnpm-debug.log
+
+# --- Wails ---
+frontend/dist/
+frontend/.vite/
+frontend/.output/
+frontend/.DS_Store
+
+# --- Go ---
+/build/
+*.exe
+*.out
+*.test
+*.log
+*.tmp
+
+# Go workspace files
+go.sum
+*.modcache
+*.pb.go
+
+# --- IDEs & OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Wails generated runtime ---
+wailsjs/go/
