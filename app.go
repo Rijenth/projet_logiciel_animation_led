@@ -3,14 +3,12 @@ package main
 import (
 	"Animator/internal/data"
 	"Animator/internal/pipelines/animation_store"
+	luminaxroutermessage "Animator/internal/pipelines/luminax_router_message"
+	savejsonwithdialog "Animator/internal/pipelines/save_json_with_dialog"
 	"Animator/internal/request"
 	"Animator/internal/types"
 	"context"
-	"encoding/json"
-	"os"
 	"sort"
-
-	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 // App struct
@@ -44,26 +42,9 @@ func (a *App) InitAnimationStore() []types.EHubEntity {
 
 // Save user animation to any destination
 func (a *App) SaveJSONWithDialog(req request.SaveFileRequest) error {
-	filename, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
-		Title: "Enregistrer une animation",
-		DefaultFilename: func() string {
-			if req.Filename != nil && *req.Filename != "" {
-				return *req.Filename
-			}
-			return "animation.json"
-		}(),
-		Filters: []runtime.FileFilter{
-			{DisplayName: "Fichier JSON", Pattern: "*.json"},
-		},
-	})
-	if err != nil || filename == "" {
-		return err
-	}
+	return savejsonwithdialog.NewPipeline(a.ctx, req).Execute()
+}
 
-	content, err := json.MarshalIndent(req.Data, "", "  ")
-	if err != nil {
-		return err
-	}
-
-	return os.WriteFile(filename, content, 0644)
+func (a *App) SendToLuminaxRouter(entities []types.EHubEntity) error {
+	return luminaxroutermessage.NewPipeline(entities).Execute()
 }

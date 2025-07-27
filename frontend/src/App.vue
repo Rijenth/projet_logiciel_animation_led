@@ -68,6 +68,6 @@ const animationStore = useAnimationStore()
 
 onMounted(async () => {
   const result = await InitAnimationStore()
-  animationStore.setEntities(result)
+  animationStore.setData(result)
 })
 </script>

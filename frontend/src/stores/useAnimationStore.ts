@@ -4,22 +4,18 @@ import type { types } from '@wailsjs/go/models'
 
 export const useAnimationStore = defineStore('animation', {
   state: () => ({
-    data: {
-      header: 'eHuB',
-      type: 2,
-      entities: [],
-    } as AnimationData,
+    data: [] as types.EHubEntity[],
   }),
 
   actions: {
-    getEntities() {
-      return this.data.entities
+    getData() {
+      return this.data
     },
-    setEntities(entities: types.EHubEntity[]) {
-      this.data.entities = entities
+    setData(entities: types.EHubEntity[]) {
+      this.data = entities
     },
-    clearEntities() {
-      this.data.entities = []
+    clear() {
+      this.data = []
     },
   },
 })
