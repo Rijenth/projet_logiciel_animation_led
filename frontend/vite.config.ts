@@ -11,4 +11,7 @@ export default defineConfig({
       '@wailsjs': path.resolve(__dirname, 'wailsjs'),
     },
   },
+  server: {
+    port: 9999,
+  },
 })

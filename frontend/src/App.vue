@@ -5,11 +5,27 @@
 
     <div class="flex max-h-screen overflow-hidden flex-1">
       <!-- Sidebar -->
-      <Sidebar />
+      <Sidebar
+        @toggle-debug-animation="
+          showAnimationStoreDebugPanel = !showAnimationStoreDebugPanel
+        "
+        @toggle-debug-configuration="
+          showConfigurationStoreDebugPanel = !showConfigurationStoreDebugPanel
+        "
+      />
+
+      <AnimationStoreDebugPanel
+        v-if="showAnimationStoreDebugPanel"
+        @close="showAnimationStoreDebugPanel = false"
+      />
+
+      <ConfigurationStoreDebugPanel
+        v-if="showConfigurationStoreDebugPanel"
+        @close="showConfigurationStoreDebugPanel = false"
+      />
 
       <!-- Main content area -->
       <main class="flex-1 flex flex-col">
-        <!-- Dynamic page title with logo -->
         <header class="p-4 bg-gray-50 dark:bg-gray-800">
           <div class="flex items-center gap-4">
             <img
@@ -32,23 +48,26 @@
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent, computed } from 'vue'
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import Navbar from '@/components/navigation/Navbar.vue'
 import Sidebar from '@/components/navigation/Sidebar.vue'
-import { useRoute } from 'vue-router'
+import { useAnimationStore } from './stores/useAnimationStore'
+import { InitAnimationStore } from '@wailsjs/go/main/App'
+import AnimationStoreDebugPanel from './components/debug/AnimationStoreDebugPanel.vue'
+import ConfigurationStoreDebugPanel from './components/debug/ConfigurationStoreDebugPanel.vue'
 
-export default defineComponent({
-  name: 'App',
-  components: { Navbar, Sidebar },
-  setup() {
-    const route = useRoute()
+const route = useRoute()
+const pageDescription = computed(() => (route.meta.description as string) || '')
 
-    const pageDescription = computed(() => {
-      return (route.meta.description as string) || ''
-    })
+const showAnimationStoreDebugPanel = ref(false)
+const showConfigurationStoreDebugPanel = ref(false)
 
-    return { pageDescription }
-  },
+const animationStore = useAnimationStore()
+
+onMounted(async () => {
+  const result = await InitAnimationStore()
+  animationStore.setEntities(result)
 })
 </script>
