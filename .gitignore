@@ -33,4 +33,4 @@ go.sum
 Thumbs.db
 
 # --- Wails generated runtime ---
-wailsjs/go/
+frontend/wailsjs/
