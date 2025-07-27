@@ -43,7 +43,7 @@ func (a *App) InitAnimationStore() []types.EHubEntity {
 }
 
 // Save user animation to any destination
-func (a *App) SaveJSONWithDialog(req request.SaveRequest) error {
+func (a *App) SaveJSONWithDialog(req request.SaveFileRequest) error {
 	filename, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
 		Title: "Enregistrer une animation",
 		DefaultFilename: func() string {
