@@ -1,8 +1,7 @@
 import { defineStore } from 'pinia'
-import type { AnimationData } from '@/types/animation'
 import type { types } from '@wailsjs/go/models'
 
-export const useAnimationStore = defineStore('animation', {
+export const useFrameStore = defineStore('frame', {
   state: () => ({
     data: [] as types.EHubEntity[],
   }),

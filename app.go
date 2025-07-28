@@ -28,7 +28,7 @@ func (a *App) startup(ctx context.Context) {
 }
 
 // Fill the animation store frontend side with base entities
-func (a *App) InitAnimationStore() []types.EHubEntity {
+func (a *App) InitFrameStore() []types.EHubEntity {
 	pipeline := animation_store.NewPipeline(data.UniverseRanges)
 	resultCh := pipeline.Execute()
 	entities := <-resultCh
