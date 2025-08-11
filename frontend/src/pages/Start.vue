@@ -11,39 +11,85 @@
     </div>
 
     <div
-      class="bg-white border border-blue-200 shadow p-6 rounded-md space-y-4"
+      class="bg-white border border-blue-200 shadow p-6 rounded-md space-y-6"
     >
       <div
-        class="px-4 py-2 rounded text-sm font-medium w-fit"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
         :class="{
           'bg-green-100 text-green-700': status === 'lecture',
           'bg-yellow-100 text-yellow-700': status === 'pause',
           'bg-gray-200 text-gray-800': status === 'arrêt',
         }"
       >
-        Status : <span class="capitalize">{{ status }}</span>
+        <span
+          class="inline-block w-2.5 h-2.5 rounded-full"
+          :class="{
+            'bg-green-500': status === 'lecture',
+            'bg-yellow-500': status === 'pause',
+            'bg-gray-500': status === 'arrêt',
+          }"
+        ></span>
+        <span>Statut :</span>
+        <span class="capitalize font-semibold">{{ status }}</span>
       </div>
 
-      <div class="flex justify-center gap-4 mt-2">
+      <div class="flex flex-wrap justify-center gap-3">
         <button
           @click="play"
-          class="px-7 py-2 rounded-full bg-green-600 hover:bg-green-700 text-white transition"
+          class="inline-flex items-center gap-2 px-5 py-2 rounded-full border text-sm font-medium transition shadow-sm focus:outline-none focus:ring-2"
+          :class="
+            status === 'lecture'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-700 focus:ring-emerald-200'
+              : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50 focus:ring-slate-200'
+          "
         >
-          ▶ Lecture
+          <PlayCircle
+            class="w-5 h-5"
+            :class="
+              status === 'lecture' ? 'text-emerald-600' : 'text-slate-500'
+            "
+          />
+          Lecture
         </button>
 
         <button
           @click="pause"
-          class="px-6 py-2 rounded-full bg-yellow-500 hover:bg-yellow-600 text-white transition"
+          class="inline-flex items-center gap-2 px-5 py-2 rounded-full border text-sm font-medium transition shadow-sm focus:outline-none focus:ring-2"
+          :class="
+            status === 'pause'
+              ? 'bg-amber-50 border-amber-200 text-amber-700 focus:ring-amber-200'
+              : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50 focus:ring-slate-200'
+          "
         >
-          ⏸ Pause
+          <PauseCircle
+            class="w-5 h-5"
+            :class="status === 'pause' ? 'text-amber-600' : 'text-slate-500'"
+          />
+          Pause
         </button>
 
         <button
           @click="stop"
-          class="px-6 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white transition"
+          class="inline-flex items-center gap-2 px-5 py-2 rounded-full border text-sm font-medium transition shadow-sm focus:outline-none focus:ring-2"
+          :class="
+            status === 'arrêt'
+              ? 'bg-rose-50 border-rose-200 text-rose-700 focus:ring-rose-200'
+              : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50 focus:ring-slate-200'
+          "
         >
-          ⏹ Arrêt
+          <Square
+            class="w-5 h-5"
+            :class="status === 'arrêt' ? 'text-rose-600' : 'text-slate-500'"
+          />
+          Arrêt
+        </button>
+
+        <button
+          @click="startTest"
+          class="inline-flex items-center gap-2 px-5 py-2 rounded-full border text-sm font-medium transition shadow-sm bg-white border-slate-300 text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-200"
+        >
+          <PlayCircle class="w-5 h-5 text-slate-500" />
+          Test
         </button>
       </div>
     </div>
@@ -57,43 +103,78 @@
 </template>
 
 <script setup lang="ts">
+import { basicAnimationCycle } from '@/utils/basicAnimationCycle'
 import { useFrameStore } from '@/stores/useFrameStore'
 import { SendToLuminaxRouter } from '@wailsjs/go/main/App'
-import { ref } from 'vue'
+import { PlayCircle, PauseCircle, Square } from 'lucide-vue-next'
+import { onBeforeUnmount, ref } from 'vue'
 
 const frameStore = useFrameStore()
 
 type Status = 'lecture' | 'pause' | 'arrêt'
 const status = ref<Status>('arrêt')
 
-let intervalId: ReturnType<typeof setInterval> | null = null
+// Garde en mémoire les fonctions pour clear
+let clearPlayInterval: null | (() => void) = null
+let clearTestInterval: null | (() => void) = null
 
 const play = () => {
   if (status.value === 'lecture') return
 
+  stopAllIntervals()
   status.value = 'lecture'
 
-  intervalId = setInterval(async () => {
+  const id = setInterval(async () => {
     try {
       await SendToLuminaxRouter(frameStore.getData())
     } catch (error) {
       console.error('Erreur lors de l’envoi de la frame :', error)
     }
-  }, 1000) // Envoi toutes les secondes
+  }, 1000)
+
+  clearPlayInterval = () => clearInterval(id)
 }
 
 const pause = () => {
   status.value = 'pause'
-  if (intervalId) resetInterval(intervalId)
+  stopAllIntervals()
 }
 
-const stop = () => {
+const stop = async () => {
   status.value = 'arrêt'
-  if (intervalId) resetInterval(intervalId)
+  stopAllIntervals()
+
+  try {
+    frameStore.setAllBlack()
+    await SendToLuminaxRouter(frameStore.getData())
+  } catch (error) {
+    console.error('Erreur lors de l’envoi de la frame :', error)
+  }
 }
 
-const resetInterval = (_timeout: ReturnType<typeof setInterval>) => {
-  clearInterval(_timeout)
-  intervalId = null
+const startTest = () => {
+  if (status.value === 'lecture') return
+
+  stopAllIntervals()
+  status.value = 'lecture'
+
+  clearTestInterval = basicAnimationCycle(
+    frameStore,
+    () => SendToLuminaxRouter(frameStore.getData()),
+    1000
+  )
 }
+
+function stopAllIntervals() {
+  if (clearPlayInterval) {
+    clearPlayInterval()
+    clearPlayInterval = null
+  }
+  if (clearTestInterval) {
+    clearTestInterval()
+    clearTestInterval = null
+  }
+}
+
+onBeforeUnmount(stopAllIntervals)
 </script>
