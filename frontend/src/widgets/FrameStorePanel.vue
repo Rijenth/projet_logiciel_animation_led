@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { useFrameStore } from '@/stores/useFrameStore';
+import { useFrameStore } from '@/stores/useFrameStore'
 import { computed } from 'vue'
 
 /**
@@ -41,13 +41,15 @@ const props = withDefaults(
   }
 )
 
-const frameStore = useFrameStore();
+const frameStore = useFrameStore()
 
 const TOTAL = computed(() => props.size * props.size)
 
 // Tri par id puis remplissage séquentiel : pas d'hypothèse de continuité des IDs
 const gridColors = computed<[number, number, number][]>(() => {
-  const sorted = (frameStore.getData() || []).slice().sort((a, b) => a.id - b.id)
+  const sorted = (frameStore.getData() || [])
+    .slice()
+    .sort((a, b) => a.id - b.id)
   const out: [number, number, number][] = Array.from(
     { length: TOTAL.value },
     () => [0, 0, 0]
