@@ -32,9 +32,9 @@
       <Button
         class="w-full text-left"
         variant="primary"
-        @click="$emit('toggle-debug-animation')"
+        @click="$emit('toggle-debug-frame')"
       >
-        Animation store
+        Frame store
       </Button>
 
       <Button
@@ -59,7 +59,7 @@ defineOptions({
   name: 'Sidebar',
 })
 
-defineEmits(['toggle-debug-animation', 'toggle-debug-configuration'])
+defineEmits(['toggle-debug-frame', 'toggle-debug-configuration'])
 
 const router = useRouter()
 const route = useRoute()

@@ -6,17 +6,17 @@
     <div class="flex max-h-screen overflow-hidden flex-1">
       <!-- Sidebar -->
       <Sidebar
-        @toggle-debug-animation="
-          showAnimationStoreDebugPanel = !showAnimationStoreDebugPanel
+        @toggle-debug-frame="
+          showFrameStoreDebugPanel = !showFrameStoreDebugPanel
         "
         @toggle-debug-configuration="
           showConfigurationStoreDebugPanel = !showConfigurationStoreDebugPanel
         "
       />
 
-      <AnimationStoreDebugPanel
-        v-if="showAnimationStoreDebugPanel"
-        @close="showAnimationStoreDebugPanel = false"
+      <FrameStoreDebugPanel
+        v-if="showFrameStoreDebugPanel"
+        @close="showFrameStoreDebugPanel = false"
       />
 
       <ConfigurationStoreDebugPanel
@@ -53,21 +53,21 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import Navbar from '@/components/navigation/Navbar.vue'
 import Sidebar from '@/components/navigation/Sidebar.vue'
-import { useAnimationStore } from './stores/useAnimationStore'
-import { InitAnimationStore } from '@wailsjs/go/main/App'
-import AnimationStoreDebugPanel from './components/debug/AnimationStoreDebugPanel.vue'
+import { useFrameStore } from './stores/useFrameStore'
 import ConfigurationStoreDebugPanel from './components/debug/ConfigurationStoreDebugPanel.vue'
+import FrameStoreDebugPanel from './components/debug/FrameStoreDebugPanel.vue'
+import { InitFrameStore } from '@wailsjs/go/main/App'
 
 const route = useRoute()
 const pageDescription = computed(() => (route.meta.description as string) || '')
 
-const showAnimationStoreDebugPanel = ref(false)
+const showFrameStoreDebugPanel = ref(false)
 const showConfigurationStoreDebugPanel = ref(false)
 
-const animationStore = useAnimationStore()
+const frameStore = useFrameStore()
 
 onMounted(async () => {
-  const result = await InitAnimationStore()
-  animationStore.setData(result)
+  const result = await InitFrameStore()
+  frameStore.setData(result)
 })
 </script>

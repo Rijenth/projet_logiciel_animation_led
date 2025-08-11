@@ -6,18 +6,18 @@
     <div
       class="bg-gray-900 text-green-300 rounded-lg p-4 max-w-4xl w-full max-h-[80vh] overflow-auto shadow-xl border border-green-600"
     >
-      <h2 class="text-lg font-bold mb-2">Animation Store</h2>
+      <h2 class="text-lg font-bold mb-2">Frame Store</h2>
       <pre class="whitespace-pre-wrap break-all">{{ store.data }}</pre>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useAnimationStore } from '@/stores/useAnimationStore'
+import { useFrameStore } from '@/stores/useFrameStore'
 import { defineEmits } from 'vue'
 
 const emit = defineEmits(['close'])
 const close = () => emit('close')
 
-const store = useAnimationStore()
+const store = useFrameStore()
 </script>
