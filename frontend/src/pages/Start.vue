@@ -94,10 +94,8 @@
       </div>
     </div>
 
-    <div
-      class="mt-6 h-32 bg-gradient-to-r from-slate-200 to-slate-300 rounded flex items-center justify-center text-gray-500 text-sm"
-    >
-      [Aperçu de la frame en cours...]
+    <div class="flex justify-center">
+      <FrameStorePanel :size="128" :pixel="3" />
     </div>
   </div>
 </template>
@@ -108,6 +106,7 @@ import { useFrameStore } from '@/stores/useFrameStore'
 import { SendToLuminaxRouter } from '@wailsjs/go/main/App'
 import { PlayCircle, PauseCircle, Square } from 'lucide-vue-next'
 import { onBeforeUnmount, ref } from 'vue'
+import FrameStorePanel from '@/widgets/FrameStorePanel.vue'
 
 const frameStore = useFrameStore()
 
