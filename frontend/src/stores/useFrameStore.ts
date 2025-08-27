@@ -18,10 +18,14 @@ export const useFrameStore = defineStore('frame', {
         this.byId.set(e.id, e)
       }
     },
-    setLedColor(ledID: number, color: { r: number; g: number; b: number }) {
-      const led = this.byId.get(ledID)
-      if (!led) return
-      led.color = [color.r, color.g, color.b]
+    setMany(patches: Array<[number, [number, number, number] | null]>) {
+      this.$patch(() => {
+        for (const [id, rgb] of patches) {
+          const e = this.byId.get(id)
+          if (!e) continue
+          e.color = rgb ? [...rgb] : [0, 0, 0]
+        }
+      })
     },
     setAll(color: [number, number, number]) {
       this.$patch(() => {
