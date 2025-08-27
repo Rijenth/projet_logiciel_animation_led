@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	MaxEntitiesPerPacket = 6000                  // Nombre de led par envoi
+	MaxEntitiesPerPacket = 2000                  // Nombre de led par envoi
 	PacketInterval       = 50 * time.Millisecond // 20 paquets/sec
 )
 

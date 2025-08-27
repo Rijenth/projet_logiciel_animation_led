@@ -25,13 +25,13 @@ export const pages: PageConfig[] = [
     description:
       'Créez une animation image par image à diffuser via le routeur',
   },
-  {
-    name: 'Preview',
-    path: '/preview',
-    label: 'Prévisualiser',
-    icon: Eye,
-    description: 'Visualisez le rendu de votre animation avant diffusion',
-  },
+  // {
+  //   name: 'Preview',
+  //   path: '/preview',
+  //   label: 'Prévisualiser',
+  //   icon: Eye,
+  //   description: 'Visualisez le rendu de votre animation avant diffusion',
+  // },
   {
     name: 'Start',
     path: '/start',

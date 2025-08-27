@@ -47,7 +47,8 @@ func (p *Pipeline) Execute() <-chan []types.EHubEntity {
 				for _, ur := range chunk {
 					for id := ur.EntityStart; id <= ur.EntityEnd; id++ {
 						entityCh <- types.EHubEntity{
-							ID: id,
+							ID:    id,
+							Color: [3]byte{255, 255, 255},
 						}
 					}
 				}
