@@ -1,139 +1,6 @@
 <template>
-  <div
-    class="inline-block rounded-xl border border-slate-200 bg-white/70 backdrop-blur-sm p-4 shadow-sm"
-  >
-    <!-- Toolbar (card) -->
-    <div
-      class="mb-6 rounded-lg border border-slate-200 bg-white/80 px-3 py-2 shadow-sm backdrop-blur-sm"
-    >
-      <div
-        class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
-      >
-        <!-- Left group: color, tools, size, grid -->
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <!-- Color picker -->
-          <div class="flex items-center gap-2">
-            <span
-              class="text-xs font-medium text-slate-600 uppercase tracking-wide"
-              >Couleur</span
-            >
-            <label class="relative inline-flex items-center">
-              <input
-                type="color"
-                v-model="selectedHex"
-                class="h-9 w-12 cursor-pointer appearance-none rounded-md border border-slate-300 p-0 shadow-sm"
-                aria-label="Couleur"
-              />
-              <span class="sr-only">Choisir une couleur</span>
-            </label>
-          </div>
-
-          <!-- Tools segmented -->
-          <div class="flex items-center gap-2">
-            <span
-              class="text-xs font-medium text-slate-600 uppercase tracking-wide"
-              >Outils</span
-            >
-            <div
-              class="inline-flex overflow-hidden rounded-md border border-slate-300 bg-white"
-            >
-              <button
-                type="button"
-                class="px-3 py-1.5 text-sm transition-colors focus:outline-none"
-                :class="
-                  tool === 'brush'
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-700 hover:bg-slate-50'
-                "
-                @click="tool = 'brush'"
-                title="Brosse"
-              >
-                Brosse
-              </button>
-              <button
-                type="button"
-                class="border-l border-slate-300 px-3 py-1.5 text-sm transition-colors focus:outline-none"
-                :class="
-                  tool === 'eraser'
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-700 hover:bg-slate-50'
-                "
-                @click="tool = 'eraser'"
-                title="Gomme"
-              >
-                Gomme
-              </button>
-            </div>
-          </div>
-
-          <!-- Brush size -->
-          <div class="flex items-center gap-2">
-            <span
-              class="text-xs font-medium text-slate-600 uppercase tracking-wide"
-              >Taille</span
-            >
-            <div class="flex items-center gap-2">
-              <input
-                type="range"
-                min="1"
-                max="16"
-                step="1"
-                v-model.number="radius"
-                class="accent-slate-700"
-                aria-label="Taille du pinceau"
-              />
-              <span
-                class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-700"
-              >
-                {{ radius }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Grid toggle -->
-          <label class="flex items-center gap-2 text-sm text-slate-700">
-            <span
-              class="text-xs font-medium text-slate-600 uppercase tracking-wide"
-              >Grille</span
-            >
-            <span class="relative inline-flex items-center">
-              <input
-                type="checkbox"
-                v-model="showGrid"
-                class="peer sr-only"
-                aria-label="Afficher la grille"
-              />
-              <span
-                class="block h-6 w-11 cursor-pointer rounded-full bg-slate-200 transition peer-checked:bg-slate-800"
-              ></span>
-              <span
-                class="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"
-              ></span>
-            </span>
-          </label>
-        </div>
-
-        <!-- Right group: actions -->
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            class="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none"
-            @click="fillAll()"
-          >
-            Remplir
-          </button>
-          <button
-            type="button"
-            class="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none"
-            @click="clearAll()"
-          >
-            Effacer
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Canvas -->
+  <div class="inline-block">
+    <!-- Canvas dans un cadre -->
     <div
       class="relative inline-block overflow-hidden rounded-lg border border-slate-200 bg-slate-50"
       :style="{ width: cssW + 'px', height: cssH + 'px' }"
@@ -155,7 +22,7 @@
         @pointerleave="onPointerUp"
         @contextmenu.prevent
       />
-      <!-- grille optionnelle (SVG overlay, peu coûteuse) -->
+      <!-- Grille SVG optionnelle -->
       <svg
         v-if="showGrid && cell >= 3"
         class="pointer-events-none absolute inset-0"
@@ -180,7 +47,7 @@
       </svg>
     </div>
 
-    <!-- Avertissement -->
+    <!-- Avertissement de capacité -->
     <p v-if="frame.data.length < total" class="mt-3 text-xs text-amber-700">
       frameStore.data contient {{ frame.data.length }} éléments, le panneau en
       attend {{ total }}.
@@ -199,14 +66,28 @@ import {
 } from 'vue'
 import { useFrameStore } from '@/stores/useFrameStore'
 
+/**
+ * API publique du canvas (réutilisable partout)
+ * - Toujours lié au store (useFrameStore ici)
+ * - Pilote par props (taille, pixel, grille, outil, couleur, rayon)
+ * - Méthodes exposées: fillAll(), clearAll(), redraw()
+ */
 const props = withDefaults(
   defineProps<{
-    size?: number // N par côté (128)
-    pixel?: number // base CSS (1) – zoom piloté via prop
+    size?: number // N par côté (ex: 128)
+    pixel?: number // base CSS
+    showGrid?: boolean
+    selectedHex?: string
+    tool?: 'brush' | 'eraser'
+    radius?: number // rayon en cellules
   }>(),
   {
     size: 128,
     pixel: 1,
+    showGrid: false,
+    selectedHex: '#ff0000',
+    tool: 'brush',
+    radius: 1,
   }
 )
 
@@ -214,16 +95,11 @@ const frame = useFrameStore()
 const size = props.size
 const total = size * size
 
-// ---------- UI ----------
-const selectedHex = ref('#ff0000')
-const showGrid = ref(false)
+// ---------- Dimensions CSS ----------
 const zoom = ref(4)
 const cell = computed(() => props.pixel * zoom.value)
 const cssW = computed(() => size * cell.value)
 const cssH = computed(() => size * cell.value)
-
-const tool = ref<'brush' | 'eraser'>('brush')
-const radius = ref(1) // en cellules LED (rayon)
 
 // ---------- Canvas & buffers ----------
 const canvas = ref<HTMLCanvasElement | null>(null)
@@ -234,33 +110,59 @@ let buf!: Uint8ClampedArray
 // ---------- Layout (panelIndex -> dataIndex) ----------
 const layout = shallowRef(new Int32Array(total).fill(-1))
 function rebuildLayout() {
-  const L = new Int32Array(total).fill(-1)
-  const idxs: number[] = frame.data.map((_, i) => i)
+  const W = size,
+    H = size
+  const L = new Int32Array(W * H).fill(-1)
 
-  // Tri par universe puis id
-  idxs.sort((ia, ib) => {
-    const ea = frame.data[ia],
-      eb = frame.data[ib]
-    const ua = Number.isFinite(ea?.universe)
-      ? ea.universe
-      : Number.POSITIVE_INFINITY
-    const ub = Number.isFinite(eb?.universe)
-      ? eb.universe
-      : Number.POSITIVE_INFINITY
-    if (ua !== ub) return ua - ub
-    return (ea?.id ?? 0) - (eb?.id ?? 0)
-  })
+  // 1) Indices groupés par univers, triés par id croissant
+  const byUniverse = new Map<number, number[]>()
+  for (let i = 0; i < frame.data.length; i++) {
+    const u = (frame.data[i] as any)?.universe
+    if (!Number.isFinite(u)) continue
+    if (!byUniverse.has(u)) byUniverse.set(u, [])
+    byUniverse.get(u)!.push(i)
+  }
+  for (const arr of byUniverse.values()) {
+    arr.sort((ia, ib) => (frame.data[ia]?.id ?? 0) - (frame.data[ib]?.id ?? 0))
+  }
 
-  let x = 0,
-    y = 0
-  for (const i of idxs) {
-    if (x >= size) break
-    L[y * size + x] = i
-    if (++y >= size) {
-      y = 0
-      x++
+  // 2) Paires d’univers (0,1), (2,3), …
+  const universes = [...byUniverse.keys()].sort((a, b) => a - b)
+  const pairs: Array<[number, number | null]> = []
+  for (let i = 0; i < universes.length; i += 2) {
+    const u0 = universes[i]
+    const u1 = universes[i + 1] ?? null
+    pairs.push([u0, u1])
+  }
+
+  // 3) Chaque paire occupe 2 colonnes (capacité max 256)
+  for (let k = 0; k < pairs.length; k++) {
+    const xLeft = 2 * k // colonne paire
+    const xRight = xLeft + 1 // colonne impaire
+    if (xRight >= W) break
+
+    const [u0, u1] = pairs[k]
+    const a = byUniverse.get(u0) ?? []
+    const b = u1 != null ? (byUniverse.get(u1) ?? []) : []
+
+    // Concaténation puis coupe à 256
+    const seq = a.concat(b).slice(0, 2 * H)
+    const leftCount = Math.min(seq.length, H)
+    const rightCount = Math.min(Math.max(seq.length - H, 0), H)
+
+    // ---- Colonne paire (xLeft) : décroissant (haut -> bas)
+    for (let y = 0; y < leftCount; y++) {
+      const di = seq[leftCount - 1 - y] // renversé
+      L[y * W + xLeft] = di
+    }
+
+    // ---- Colonne impaire (xRight) : croissant (haut -> bas)
+    for (let y = 0; y < rightCount; y++) {
+      const di = seq[H + y] // déjà croissant
+      L[y * W + xRight] = di
     }
   }
+
   layout.value = L
   redrawFromStore()
 }
@@ -349,7 +251,7 @@ function stampDiskAt(
   y: number,
   rgb: [number, number, number] | null
 ) {
-  const r = radius.value
+  const r = props.radius
   const r2 = r * r
   const x0 = Math.max(0, x - r),
     x1 = Math.min(size - 1, x + r)
@@ -358,7 +260,6 @@ function stampDiskAt(
   for (let yy = y0; yy <= y1; yy++) {
     const dy = yy - y
     const dy2 = dy * dy
-    // restreindre la bande horizontale pour ce yy (équation du disque)
     const dxMax = Math.floor(Math.sqrt(Math.max(0, r2 - dy2)))
     const minX = Math.max(x - dxMax, 0)
     const maxX = Math.min(x + dxMax, size - 1)
@@ -402,10 +303,10 @@ function drawLineArea(
 
 function handlePointer(ev: PointerEvent) {
   const events = (ev.getCoalescedEvents?.() as PointerEvent[]) || [ev]
-  const useEraser = eraseMode || tool.value === 'eraser'
+  const useEraser = eraseMode || props.tool === 'eraser'
   const rgb = useEraser
-    ? ([255, 255, 255] as [number, number, number])
-    : hexToRgb(selectedHex.value)
+    ? ([0, 0, 0] as [number, number, number])
+    : hexToRgb(props.selectedHex)
 
   for (const e of events) {
     const x = Math.floor(e.offsetX / cell.value)
@@ -439,18 +340,23 @@ function onPointerUp() {
   scheduleFlush()
 }
 
-// ---------- Commandes globales ----------
+// ---------- Commandes exposées ----------
 function clearAll() {
   if ((frame as any).setAll) (frame as any).setAllWhite()
   else frame.data.forEach(e => (e.color = [255, 255, 255]))
   redrawFromStore()
 }
 function fillAll() {
-  const rgb = hexToRgb(selectedHex.value)
+  const rgb = hexToRgb(props.selectedHex)
   if ((frame as any).setAll) (frame as any).setAll(rgb)
   else frame.data.forEach(e => (e.color = [...rgb]))
   redrawFromStore()
 }
+function redraw() {
+  redrawFromStore()
+}
+
+defineExpose({ clearAll, fillAll, redraw })
 
 // ---------- Lifecycle ----------
 onMounted(() => {
