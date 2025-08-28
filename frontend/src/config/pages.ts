@@ -1,4 +1,4 @@
-import { LayoutDashboard, Wrench, Eye, PlayCircle } from 'lucide-vue-next'
+import { LayoutDashboard, Wrench, Eye, PlayCircle, Pen } from 'lucide-vue-next'
 import { LucideIcon } from 'lucide-vue-next'
 
 export interface PageConfig {
@@ -26,17 +26,17 @@ export const pages: PageConfig[] = [
       'Créez une animation image par image à diffuser via le routeur',
   },
   {
-    name: 'Preview',
-    path: '/preview',
-    label: 'Prévisualiser',
-    icon: Eye,
-    description: 'Visualisez le rendu de votre animation avant diffusion',
-  },
-  {
     name: 'Start',
     path: '/start',
     label: 'Lancer',
     icon: PlayCircle,
     description: 'Diffusez une animation en temps réel sur le réseau',
+  },
+  {
+    name: 'Draw',
+    path: '/draw',
+    label: 'Dessiner',
+    icon: Pen,
+    description: "Dessiner librement sur l'écran",
   },
 ]
