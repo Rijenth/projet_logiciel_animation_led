@@ -11,11 +11,31 @@ export const useFrameStore = defineStore('frame', {
     getData() {
       return this.data
     },
+    getActiveLeds() {
+      return this.data.filter(
+        (led: types.EHubEntity) =>
+          !(
+            led.color?.[0] === 0 &&
+            led.color?.[1] === 0 &&
+            led.color?.[2] === 0
+          )
+      )
+    },
     setData(entities: types.EHubEntity[]) {
       this.data = entities
       this.byId.clear()
       for (const e of entities) {
         this.byId.set(e.id, e)
+      }
+    },
+    setActiveLeds(entities: types.EHubEntity[]) {
+      this.setAllBlack()
+      for (const e of entities) {
+        const target = this.byId.get(e.id)
+        if (target) {
+          const c = (e as types.EHubEntity).color
+          target.color = Array.isArray(c) && c.length === 3 ? [...c] : [0, 0, 0]
+        }
       }
     },
     setMany(patches: Array<[number, [number, number, number] | null]>) {

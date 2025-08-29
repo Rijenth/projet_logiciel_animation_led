@@ -95,8 +95,8 @@
     </div>
 
     <div class="flex justify-center">
-      <!-- <FrameStorePanel :size="128" :pixel="3" /> -->
-      <LedCanvas />
+      <FrameStorePanel :size="128" :pixel="3" />
+      <!-- <LedCanvas /> -->
     </div>
   </div>
 </template>
@@ -108,6 +108,7 @@ import { basicAnimationCycle } from '@/utils/basicAnimationCycle'
 import { useLuminaxPlayer } from '@/composables/useLuminaxPlayer'
 import { PlayCircle, PauseCircle, Square } from 'lucide-vue-next'
 import LedCanvas from '@/widgets/LedCanvas.vue'
+import FrameStorePanel from '@/widgets/FrameStorePanel.vue'
 
 const frameStore = useFrameStore()
 

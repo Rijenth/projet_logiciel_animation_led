@@ -342,8 +342,8 @@ function onPointerUp() {
 
 // ---------- Commandes exposées ----------
 function clearAll() {
-  if ((frame as any).setAll) (frame as any).setAllWhite()
-  else frame.data.forEach(e => (e.color = [255, 255, 255]))
+  if ((frame as any).setAll) (frame as any).setAllBlack()
+  else frame.data.forEach(e => (e.color = [0, 0, 0]))
   redrawFromStore()
 }
 function fillAll() {
@@ -356,7 +356,8 @@ function redraw() {
   redrawFromStore()
 }
 
-defineExpose({ clearAll, fillAll, redraw })
+// Expose rebuildLayout for parent-triggered rebuilds as well
+defineExpose({ clearAll, fillAll, redraw, rebuildLayout })
 
 // ---------- Lifecycle ----------
 onMounted(() => {
