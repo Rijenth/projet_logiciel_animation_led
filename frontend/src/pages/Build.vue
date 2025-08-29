@@ -50,9 +50,9 @@ import { ref } from 'vue'
 import LedCanvas from '@/widgets/LedCanvas.vue'
 import LedCanvasControl from '@/widgets/LedCanvasControl.vue'
 import LedCanvasFile from '@/widgets/LedCanvasFile.vue'
+import { BuilderMode } from '@/types/builderMode'
 
 // Mode builder et fichier courant
-type BuilderMode = 'select' | 'new' | 'load'
 const builderMode = ref<BuilderMode>('select')
 
 // Canvas + UI

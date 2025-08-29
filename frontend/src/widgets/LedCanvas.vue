@@ -357,7 +357,28 @@ function redraw() {
 }
 
 // Expose rebuildLayout for parent-triggered rebuilds as well
-defineExpose({ clearAll, fillAll, redraw, rebuildLayout })
+let autoTimer: number | null = null
+function startAutoRebuild(intervalMs = 1000) {
+  if (autoTimer != null) clearInterval(autoTimer)
+  autoTimer = window.setInterval(() => {
+    rebuildLayout()
+  }, intervalMs)
+}
+function stopAutoRebuild() {
+  if (autoTimer != null) {
+    clearInterval(autoTimer)
+    autoTimer = null
+  }
+}
+
+defineExpose({
+  clearAll,
+  fillAll,
+  redraw,
+  rebuildLayout,
+  startAutoRebuild,
+  stopAutoRebuild,
+})
 
 // ---------- Lifecycle ----------
 onMounted(() => {
@@ -368,5 +389,6 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   if (rafId != null) cancelAnimationFrame(rafId)
+  stopAutoRebuild()
 })
 </script>

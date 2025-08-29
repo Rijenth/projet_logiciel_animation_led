@@ -3,6 +3,7 @@
     <!-- Actions -->
     <div class="inline-flex rounded-md overflow-hidden">
       <button
+        v-if="!play_mode"
         type="button"
         class="px-4 py-1.5 text-sm bg-white text-slate-700 hover:bg-slate-50"
         @click="handleNew"
@@ -19,7 +20,7 @@
       </button>
 
       <button
-        v-if="internalFilename !== ''"
+        v-if="internalFilename !== '' && !play_mode"
         type="button"
         class="px-4 py-1.5 text-sm bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-50"
         :disabled="saving"
@@ -59,16 +60,24 @@ import { useFrameStore } from '@/stores/useFrameStore'
 
 type BuilderMode = 'select' | 'new' | 'load'
 
-const props = defineProps<{
-  /** v-model:mode — synchronise le mode builder avec le parent */
-  mode: BuilderMode
-}>()
+const props = withDefaults(
+  defineProps<{
+    /** v-model:mode — synchronise le mode builder avec le parent */
+    mode: BuilderMode
+    play_mode?: boolean
+  }>(),
+  {
+    play_mode: false,
+  }
+)
 
 const emit = defineEmits<{
   /** v-model updater */
   (e: 'update:mode', v: BuilderMode): void
   /** Demande au parent de relancer un rebuild du layout du canvas */
   (e: 'rebuild-layout'): void
+  /** Informe le parent que la timeline a été chargée */
+  (e: 'timeline-loaded', v: Record<string, any[]>): void
 }>()
 
 // Timeline locale: chaque sauvegarde ajoute un index -> tableau d'entités actives
@@ -197,6 +206,8 @@ async function handleFileChange(event: Event) {
         emit('rebuild-layout')
       }
     }
+    // Notifie le parent de la timeline complète chargée
+    emit('timeline-loaded', timeline.value)
   } catch (e) {
     console.error(e)
     setError('JSON invalide')

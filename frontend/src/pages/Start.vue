@@ -11,6 +11,17 @@
     </div>
 
     <div
+      class="mb-6 rounded-lg border border-slate-200 bg-white/80 px-3 py-2 shadow-sm backdrop-blur-sm space-y-3"
+    >
+      <!-- Bar d’actions fichier -->
+      <LedCanvasFile
+        v-model:mode="builderMode"
+        :play_mode="true"
+        @timeline-loaded="onTimelineLoaded"
+      />
+    </div>
+
+    <div
       class="bg-white border border-blue-200 shadow p-6 rounded-md space-y-6"
     >
       <div
@@ -35,7 +46,7 @@
 
       <div class="flex flex-wrap justify-center gap-3">
         <button
-          @click="play"
+          @click="doPlay"
           class="inline-flex items-center gap-2 px-5 py-2 rounded-full border text-sm font-medium transition shadow-sm focus:outline-none focus:ring-2"
           :class="
             status === 'lecture'
@@ -53,7 +64,7 @@
         </button>
 
         <button
-          @click="pause"
+          @click="doPause"
           class="inline-flex items-center gap-2 px-5 py-2 rounded-full border text-sm font-medium transition shadow-sm focus:outline-none focus:ring-2"
           :class="
             status === 'pause'
@@ -69,7 +80,7 @@
         </button>
 
         <button
-          @click="stop"
+          @click="doStop"
           class="inline-flex items-center gap-2 px-5 py-2 rounded-full border text-sm font-medium transition shadow-sm focus:outline-none focus:ring-2"
           :class="
             status === 'arrêt'
@@ -95,8 +106,8 @@
     </div>
 
     <div class="flex justify-center">
-      <FrameStorePanel :size="128" :pixel="3" />
-      <!-- <LedCanvas /> -->
+      <!-- <FrameStorePanel :size="128" :pixel="3" /> -->
+      <LedCanvas ref="canvasRef" />
     </div>
   </div>
 </template>
@@ -108,7 +119,11 @@ import { basicAnimationCycle } from '@/utils/basicAnimationCycle'
 import { useLuminaxPlayer } from '@/composables/useLuminaxPlayer'
 import { PlayCircle, PauseCircle, Square } from 'lucide-vue-next'
 import LedCanvas from '@/widgets/LedCanvas.vue'
-import FrameStorePanel from '@/widgets/FrameStorePanel.vue'
+import { ref } from 'vue'
+import LedCanvasFile from '@/widgets/LedCanvasFile.vue'
+import { BuilderMode } from '@/types/builderMode'
+
+const builderMode = ref<BuilderMode>('select')
 
 const frameStore = useFrameStore()
 
@@ -118,6 +133,63 @@ const { status, play, pause, stop, startTest } = useLuminaxPlayer({
   intervalMs: 1000,
   testCycleFn: basicAnimationCycle,
 })
+const canvasRef = ref<InstanceType<typeof LedCanvas> | null>(null)
+// Timeline lue depuis le JSON uploadé
+const frames = ref<any[][]>([])
+const currentFrameIdx = ref(0)
+let frameTimer: number | null = null
 
-const onStartTest = () => startTest()
+function onTimelineLoaded(timeline: Record<string, any[]>) {
+  const keys = Object.keys(timeline)
+    .map(k => parseInt(k, 10))
+    .filter(n => Number.isFinite(n))
+    .sort((a, b) => a - b)
+  frames.value = keys.map(k => timeline[String(k)])
+  currentFrameIdx.value = 0
+}
+
+const startRebuildLoop = () => canvasRef.value?.startAutoRebuild?.(1000)
+const stopRebuildLoop = () => canvasRef.value?.stopAutoRebuild?.()
+
+const doPlay = () => {
+  play()
+  startRebuildLoop()
+  startFramesLoop()
+}
+const doPause = () => {
+  pause()
+  stopRebuildLoop()
+  stopFramesLoop()
+}
+const doStop = () => {
+  stop()
+  frameStore.setAllBlack()
+  canvasRef.value?.rebuildLayout()
+  stopRebuildLoop()
+  stopFramesLoop()
+}
+const onStartTest = () => {
+  startTest()
+  startRebuildLoop()
+  startFramesLoop()
+}
+
+function startFramesLoop() {
+  stopFramesLoop()
+  if (!frames.value.length) return
+  frameTimer = window.setInterval(() => {
+    const f = frames.value[currentFrameIdx.value]
+    if (Array.isArray(f)) {
+      frameStore.setActiveLeds(f)
+      canvasRef.value?.rebuildLayout?.()
+    }
+    currentFrameIdx.value = (currentFrameIdx.value + 1) % frames.value.length
+  }, 1000)
+}
+function stopFramesLoop() {
+  if (frameTimer != null) {
+    clearInterval(frameTimer)
+    frameTimer = null
+  }
+}
 </script>

@@ -35,11 +35,11 @@
           </li>
           <li class="flex items-start gap-2 text-gray-700">
             <span class="text-green-500">✓</span>
-            <span>Ajouter des entités et des couleurs</span>
+            <span>Ajouter des frames</span>
           </li>
           <li class="flex items-start gap-2 text-gray-700">
             <span class="text-green-500">✓</span>
-            <span>Prévisualiser votre animation</span>
+            <span>Prévisualiser vos animations</span>
           </li>
           <li class="flex items-start gap-2 text-gray-700">
             <span class="text-green-500">✓</span>
