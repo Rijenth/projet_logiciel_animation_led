@@ -11,19 +11,19 @@
     </div>
 
     <div
-      class="mb-6 rounded-lg border border-slate-200 bg-white/80 px-3 py-2 shadow-sm backdrop-blur-sm space-y-3"
-    >
-      <!-- Bar d’actions fichier -->
-      <LedCanvasFile
-        v-model:mode="builderMode"
-        :play_mode="true"
-        @timeline-loaded="onTimelineLoaded"
-      />
-    </div>
-
-    <div
       class="bg-white border border-blue-200 shadow p-6 rounded-md space-y-6"
     >
+      <div
+        class="mb-6 rounded-lg border border-slate-200 bg-white/80 px-3 py-2 shadow-sm backdrop-blur-sm space-y-3"
+      >
+        <!-- Bar d’actions fichier -->
+        <LedCanvasFile
+          v-model:mode="builderMode"
+          :play_mode="true"
+          @timeline-loaded="onTimelineLoaded"
+        />
+      </div>
+
       <div
         class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
         :class="{

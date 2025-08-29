@@ -1,5 +1,15 @@
 <template>
   <div class="p-4 space-y-4">
+    <div class="bg-white border-l-4 border-blue-500 shadow p-4 rounded-md">
+      <h2 class="text-lg font-semibold text-gray-800 mb-1">
+        Dessiner librement
+      </h2>
+      <p class="text-gray-700">
+        Créez librement votre <strong>animation LED</strong> en dessinant en
+        temps réel sur l’écran connecté.
+      </p>
+    </div>
+
     <div
       class="inline-block rounded-xl border border-slate-200 bg-white/70 backdrop-blur-sm p-4 shadow-sm w-full"
     >
