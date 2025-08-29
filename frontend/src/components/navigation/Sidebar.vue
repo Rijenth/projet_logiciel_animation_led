@@ -36,14 +36,6 @@
       >
         Frame store
       </Button>
-
-      <Button
-        class="w-full text-left"
-        variant="primary"
-        @click="$emit('toggle-debug-configuration')"
-      >
-        Configuration store
-      </Button>
     </div>
   </aside>
 </template>
@@ -59,7 +51,7 @@ defineOptions({
   name: 'Sidebar',
 })
 
-defineEmits(['toggle-debug-frame', 'toggle-debug-configuration'])
+defineEmits(['toggle-debug-frame'])
 
 const router = useRouter()
 const route = useRoute()
