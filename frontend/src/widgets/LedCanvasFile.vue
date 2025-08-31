@@ -1,11 +1,23 @@
 <template>
   <div class="flex flex-wrap p-2 items-center justify-between gap-3">
+    <!-- Nom du fichier -->
+    <div class="text-xs text-slate-600 truncate max-w-[60%]">
+      <span class="font-medium">Fichier d'animation :</span>
+      <span
+        v-if="message"
+        class="ml-2"
+        :class="messageType === 'success' ? 'text-green-600' : 'text-red-600'"
+      >
+        {{ message }}
+      </span>
+    </div>
+
     <!-- Actions -->
-    <div class="inline-flex rounded-md overflow-hidden">
+    <div class="flex gap-2">
       <button
         v-if="!play_mode"
         type="button"
-        class="px-4 py-1.5 text-sm bg-white text-slate-700 hover:bg-slate-50"
+        class="px-4 py-1.5 text-sm rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
         @click="handleNew"
       >
         Nouvelle animation
@@ -13,7 +25,7 @@
 
       <button
         type="button"
-        class="px-4 py-1.5 text-sm bg-white text-slate-700 hover:bg-slate-50"
+        class="px-4 py-1.5 text-sm rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
         @click="triggerOpen"
       >
         Charger une animation
@@ -22,24 +34,12 @@
       <button
         v-if="internalFilename !== '' && !play_mode"
         type="button"
-        class="px-4 py-1.5 text-sm bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+        class="px-4 py-1.5 text-sm rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-50 transition"
         :disabled="saving"
         @click="handleSave"
       >
         {{ saving ? 'Sauvegarde…' : 'Sauvegarder' }}
       </button>
-    </div>
-
-    <!-- Nom du fichier -->
-    <div class="text-xs text-slate-600 truncate max-w-[60%]">
-      <span class="font-medium">Fichier :</span>
-      <span
-        v-if="message"
-        class="ml-2"
-        :class="messageType === 'success' ? 'text-green-600' : 'text-red-600'"
-      >
-        {{ message }}
-      </span>
     </div>
 
     <!-- input fichier masqué -->

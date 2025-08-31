@@ -103,11 +103,10 @@
           Test
         </button>
       </div>
-    </div>
 
-    <div class="flex justify-center">
-      <!-- <FrameStorePanel :size="128" :pixel="3" /> -->
-      <LedCanvas ref="canvasRef" />
+      <div class="flex justify-center">
+        <LedCanvas ref="canvasRef" :drawable="false" />
+      </div>
     </div>
   </div>
 </template>

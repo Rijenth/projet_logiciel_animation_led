@@ -10,11 +10,12 @@
         :width="size"
         :height="size"
         class="block"
+        :class="!props.drawable ? 'pointer-events-none' : ''"
         :style="{
           width: cssW + 'px',
           height: cssH + 'px',
           imageRendering: 'pixelated',
-          cursor: 'pointer',
+          cursor: props.drawable ? 'pointer' : 'not-allowed',
         }"
         @pointerdown="onPointerDown"
         @pointermove="onPointerMove"
@@ -80,6 +81,7 @@ const props = withDefaults(
     selectedHex?: string
     tool?: 'brush' | 'eraser'
     radius?: number // rayon en cellules
+    drawable?: boolean
   }>(),
   {
     size: 128,
@@ -88,6 +90,7 @@ const props = withDefaults(
     selectedHex: '#ff0000',
     tool: 'brush',
     radius: 1,
+    drawable: true,
   }
 )
 
@@ -302,6 +305,7 @@ function drawLineArea(
 }
 
 function handlePointer(ev: PointerEvent) {
+  if (!props.drawable) return
   const events = (ev.getCoalescedEvents?.() as PointerEvent[]) || [ev]
   const useEraser = eraseMode || props.tool === 'eraser'
   const rgb = useEraser
@@ -324,6 +328,7 @@ function handlePointer(ev: PointerEvent) {
 }
 
 function onPointerDown(ev: PointerEvent) {
+  if (!props.drawable) return
   ;(ev.target as HTMLElement).setPointerCapture?.(ev.pointerId)
   painting = true
   eraseMode = ev.button === 2 // clic droit = gomme forcée
@@ -331,9 +336,11 @@ function onPointerDown(ev: PointerEvent) {
   handlePointer(ev)
 }
 function onPointerMove(ev: PointerEvent) {
+  if (!props.drawable) return
   if (painting) handlePointer(ev)
 }
 function onPointerUp() {
+  if (!props.drawable) return
   painting = false
   eraseMode = false
   lastPanelIndex = -1

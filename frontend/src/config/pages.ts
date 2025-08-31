@@ -35,7 +35,7 @@ export const pages: PageConfig[] = [
   {
     name: 'Draw',
     path: '/draw',
-    label: 'Dessiner',
+    label: 'Dessin libre',
     icon: Pen,
     description: "Dessiner librement sur l'écran",
   },
