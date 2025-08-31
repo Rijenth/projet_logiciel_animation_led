@@ -28,7 +28,7 @@ export const pages: PageConfig[] = [
   {
     name: 'Start',
     path: '/start',
-    label: 'Lancer',
+    label: 'Lecture',
     icon: PlayCircle,
     description: 'Diffusez une animation en temps réel sur le réseau',
   },

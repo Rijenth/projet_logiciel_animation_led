@@ -8,10 +8,10 @@
         "
       />
 
-      <FrameStoreDebugPanel
+      <!-- <FrameStoreDebugPanel
         v-if="showFrameStoreDebugPanel"
         @close="showFrameStoreDebugPanel = false"
-      />
+      /> -->
 
       <!-- Main content area -->
       <main class="flex-1 flex flex-col">
