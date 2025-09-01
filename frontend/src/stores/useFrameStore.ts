@@ -29,13 +29,20 @@ export const useFrameStore = defineStore('frame', {
       }
     },
     setActiveLeds(entities: types.EHubEntity[]) {
-      this.setAllBlack()
+      // Capture des couleurs AVANT d'effacer, pour éviter les effets de référence partagée
+      const patches: Array<[number, [number, number, number]]> = []
       for (const e of entities) {
-        const target = this.byId.get(e.id)
-        if (target) {
-          const c = (e as types.EHubEntity).color
-          target.color = Array.isArray(c) && c.length === 3 ? [...c] : [0, 0, 0]
-        }
+        const id = (e as types.EHubEntity).id
+        const c = (e as types.EHubEntity).color
+        const rgb: [number, number, number] =
+          Array.isArray(c) && c.length === 3 ? [c[0], c[1], c[2]] : [0, 0, 0]
+        patches.push([id, rgb])
+      }
+
+      this.setAllBlack()
+      for (const [id, rgb] of patches) {
+        const target = this.byId.get(id)
+        if (target) target.color = [...rgb]
       }
     },
     setMany(patches: Array<[number, [number, number, number] | null]>) {

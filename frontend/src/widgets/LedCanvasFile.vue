@@ -141,8 +141,15 @@ async function handleSave() {
   clearMessage()
   try {
     saving.value = true
-    const current = frameStore.getActiveLeds()
-    timeline.value[String(saveIndex.value)] = current
+    // Snapshot profond pour éviter les références vers les objets du store
+    const current = frameStore.getActiveLeds().map(e => ({
+      id: e.id,
+      color:
+        Array.isArray(e.color) && e.color.length === 3
+          ? [...e.color]
+          : [0, 0, 0],
+    }))
+    timeline.value[String(saveIndex.value)] = current as any
     saveIndex.value += 1
 
     const filename = internalFilename.value || undefined
@@ -192,15 +199,15 @@ async function handleFileChange(event: Event) {
     emit('update:mode', 'load')
     setSuccess(file.name)
 
-    // Applique le dernier index disponible si non vide
+    // Applique le premier index disponible si non vide
     const keys = Object.keys(timeline.value)
     const numericKeys = keys
       .map(k => parseInt(k, 10))
       .filter(n => Number.isFinite(n))
       .sort((a, b) => a - b)
     if (numericKeys.length > 0) {
-      const lastIdx = numericKeys[numericKeys.length - 1]
-      const frame = timeline.value[String(lastIdx)]
+      const firstIdx = numericKeys[0]
+      const frame = timeline.value[String(firstIdx)]
       if (Array.isArray(frame) && frame.length > 0) {
         frameStore.setActiveLeds(frame)
         emit('rebuild-layout')
