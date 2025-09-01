@@ -77,6 +77,9 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  frameStore.setAllBlack()
+  const payload = frameStore.getData()
+  SendToLuminaxRouter(payload)
   stop()
 })
 </script>

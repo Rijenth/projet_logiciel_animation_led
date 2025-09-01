@@ -129,7 +129,7 @@ const frameStore = useFrameStore()
 const { status, play, pause, stop, startTest } = useLuminaxPlayer({
   frameStore,
   send: payload => SendToLuminaxRouter(payload),
-  intervalMs: 50,
+  intervalMs: 500,
   testCycleFn: basicAnimationCycle,
 })
 const canvasRef = ref<InstanceType<typeof LedCanvas> | null>(null)
@@ -163,6 +163,8 @@ const doPause = () => {
 const doStop = () => {
   stop()
   frameStore.setAllBlack()
+  const payload = frameStore.getData()
+  SendToLuminaxRouter(payload)
   canvasRef.value?.rebuildLayout()
   stopRebuildLoop()
   stopFramesLoop()

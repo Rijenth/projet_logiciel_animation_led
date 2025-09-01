@@ -76,12 +76,6 @@ export function useLuminaxPlayer<TFrameStore>({
   async function stop() {
     status.value = 'arrêt'
     stopAllIntervals()
-    try {
-      ;(frameStore as any).setAllBlack?.()
-      await Promise.resolve(send((frameStore as any).getData()))
-    } catch (e) {
-      console.error('Erreur lors de l’envoi de la frame (stop) :', e)
-    }
   }
 
   function startTest(customIntervalMs?: number) {
