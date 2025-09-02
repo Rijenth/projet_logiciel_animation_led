@@ -18,6 +18,7 @@
       >
         <!-- Bar d’actions fichier -->
         <LedCanvasFile
+          ref="ledCanvasFileRef"
           v-model:mode="builderMode"
           :play_mode="true"
           @timeline-loaded="onTimelineLoaded"
@@ -133,6 +134,7 @@ const { status, play, pause, stop, startTest } = useLuminaxPlayer({
   testCycleFn: basicAnimationCycle,
 })
 const canvasRef = ref<InstanceType<typeof LedCanvas> | null>(null)
+const ledCanvasFileRef = ref<InstanceType<typeof LedCanvasFile> | null>(null)
 // Timeline lue depuis le JSON uploadé
 const frames = ref<any[][]>([])
 const currentFrameIdx = ref(0)
@@ -154,6 +156,7 @@ const doPlay = () => {
   play()
   startRebuildLoop()
   startFramesLoop()
+  ledCanvasFileRef.value?.startMusic?.()
 }
 const doPause = () => {
   pause()
@@ -168,6 +171,7 @@ const doStop = () => {
   canvasRef.value?.rebuildLayout()
   stopRebuildLoop()
   stopFramesLoop()
+  ledCanvasFileRef.value?.stopMusic?.()
 }
 const onStartTest = () => {
   startTest()
